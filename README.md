@@ -1,8 +1,16 @@
-# VerdeGuía PMV v0.1.2
+# VerdeGuía PMV v0.2.0
 
 Producto Mínimo Viable de VerdeGuía: al abrir el enlace de un QR (`/f/<código>`) se muestra la ficha de cuidado de la planta y se registra el acceso (código, fecha-hora y marca de prueba). El equipo consulta y exporta esos accesos a CSV en `/admin`, y desde ahí también crea las fichas de los viveros y descarga sus QR.
 
-**Stack:** React + Vite (JavaScript), React Router, Supabase (PostgreSQL + Auth).
+**Stack:** React + Vite (JavaScript), React Router, Supabase (PostgreSQL, Auth y Storage). Las fuentes (Fraunces y Figtree) van incluidas en la app: no se piden a servidores externos.
+
+## Rutas
+| Ruta | Para quién | Qué muestra |
+|---|---|---|
+| `/` | Todos | Portada de presentación |
+| `/demo` | Docente y equipo | Fichas ficticias para probar el recorrido, con la versión visible |
+| `/f/<código>` | Compradores | La ficha de la planta; registra el acceso |
+| `/acceso` o `/admin` | Viveros y equipo | Acceso con correo y contraseña, y panel (Resumen, Accesos, Fichas, Códigos QR) |
 
 ## Qué hace el software y qué hace el equipo a mano
 Ver `docs/software-vs-manual.md`.
@@ -22,16 +30,17 @@ npm run dev                    # abre http://localhost:5173
 ```
 
 ## 3. Comprobar que funciona
-1. En la portada abre **Ficha DEMO-001**: debe verse la ficha con el sello "Datos de demostración".
-2. Entra a `/admin` con el usuario del equipo: debe aparecer un acceso `DEMO-001` marcado como `prueba`, con su fecha y hora.
+1. En la portada entra a **Demostración** (`/demo`) y abre **DEMO-001**: debe verse la ficha con el sello "Datos de demostración".
+2. Entra a `/acceso` con el usuario del equipo: en **Accesos** debe aparecer un escaneo de `DEMO-001` marcado como `Prueba`, con su fecha y hora; **Resumen** muestra las cifras y la gráfica.
 3. Pulsa **Exportar CSV**: se descarga un archivo con `codigo, fecha_hora, es_prueba`.
-4. Abre `/f/NO-EXISTE`: debe verse la página de ayuda con el contacto (sin error técnico) y no debe crearse ningún acceso.
-5. Abre `/f/DEMO-VACIA`: debe verse el mensaje de ficha sin contenido.
+4. En `/demo` abre **Código que no existe** (o `/f/NO-EXISTE`): debe verse la página de ayuda con el contacto (sin error técnico) y no debe crearse ningún acceso.
+5. En `/demo` abre **Ficha sin contenido** (`/f/DEMO-VACIA`): debe verse el mensaje de ficha sin contenido.
 6. Sin iniciar sesión, `/admin` solo muestra el formulario de entrada y no revela datos.
 
 ## 4. Fichas y códigos QR
 El QR solo contiene el enlace a la ficha: `https://TU-DOMINIO/f/<código>`. Al escanearlo, el celular abre ese enlace y la app registra el acceso.
 - En `/admin > Fichas` el equipo crea viveros (nombre y contacto) y fichas (planta y cuidados). Al guardar una ficha nueva se muestra su QR para descargarlo en PNG e imprimirlo.
+- Si el contacto del vivero incluye un número de celular (10 dígitos o 12 con 52), la ficha muestra un botón para escribir por WhatsApp. No aparece en las fichas de demostración.
 - Cada ficha puede llevar una **foto** de la planta (opcional): se elige desde el formulario, se reduce sola a 1200 px antes de subirse y se muestra arriba de la etiqueta al escanear. Se guarda en Supabase Storage (bucket público `fichas`, máx. 2 MB). Solo fotos de plantas, sin personas.
 - Cada cuidado se escribe en una línea con el formato `Luz: texto`, `Riego: texto`, etc.
 - El código de una ficha no se puede cambiar después, porque puede estar impreso en un QR. Si se elimina una ficha, su QR deja de funcionar; los accesos ya registrados se conservan.

@@ -11,7 +11,7 @@ export default function QrGenerador() {
 
   return (
     <section className="panel">
-      <h2>Generar código QR</h2>
+      <h1 className="titulo-panel">Códigos QR</h1>
       <p>Para las fichas de los viveros, usa la pestaña Fichas: ahí cada ficha tiene su botón de QR.</p>
       <div className="qr-layout">
         <div className="formulario">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
 import QrFicha from './QrFicha.jsx'
 import { prepararImagen, urlImagen } from '../utils/imagen.js'
+import Icono from './Icono.jsx'
 
 const VALIDO = /^[A-Za-z0-9-]{3,32}$/
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // sin letras ni números que se confundan
@@ -19,6 +20,7 @@ export default function Fichas() {
   const [error, setError] = useState('')
   const [formulario, setFormulario] = useState(null) // null | 'nueva' | objeto ficha
   const [qr, setQr] = useState('')
+  const [busca, setBusca] = useState('')
 
   async function cargar() {
     setCargando(true)
@@ -53,9 +55,11 @@ export default function Fichas() {
     cargar()
   }
 
+  const filtradas = fichas.filter((f) => `${f.planta} ${f.codigo}`.toLowerCase().includes(busca.trim().toLowerCase()))
+
   return (
     <section className="panel">
-      <h1>Fichas y viveros</h1>
+      <h1 className="titulo-panel">Fichas y viveros</h1>
       {error && <p className="aviso aviso-error" role="alert">{error}</p>}
 
       <Viveros viveros={viveros} onCambio={cargar} />
@@ -84,29 +88,38 @@ export default function Fichas() {
         </div>
       )}
 
-      {cargando ? <p>Cargando…</p> : fichas.length === 0 ? (
-        <p className="aviso">Todavía no hay fichas.</p>
-      ) : (
-        <div className="lista-tarjetas">
-          {fichas.map((f) => (
-            <div className="tarjeta" key={f.codigo}>
-              <div className="fila-ficha">
-                {f.imagen_path && (
-                  <img className="miniatura" src={urlImagen(supabase, f.imagen_path)} alt="" loading="lazy" />
-                )}
-                <div>
-                  <strong>{f.planta}</strong>{f.es_demo && <span className="chip">demo</span>}
-                  <div className="nota">{f.codigo} · {nombreVivero(f.vivero_id)}{f.imagen_path ? ' · con foto' : ''}</div>
-                </div>
-              </div>
-              <div className="fila-acciones">
-                <button onClick={() => { setQr(f.codigo); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>QR</button>
-                <button className="secundario" onClick={() => { setFormulario(f); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar</button>
-                <button className="secundario peligro" onClick={() => eliminar(f)}>Eliminar</button>
-              </div>
-            </div>
-          ))}
+      {cargando ? <p className="nota" role="status">Cargando…</p> : fichas.length === 0 ? (
+        <div className="vacio">
+          <p><strong>Todavía no hay fichas.</strong></p>
+          <p>Crea la primera con el botón «Nueva ficha» y descarga su QR para pegarlo en la planta.</p>
         </div>
+      ) : (
+        <>
+          <input className="buscador" type="search" placeholder="Buscar por planta o código" value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <div className="rejilla-fichas">
+            {filtradas.map((f) => (
+              <article className="ficha-card" key={f.codigo}>
+                <div className="ficha-card-foto">
+                  {f.imagen_path
+                    ? <img src={urlImagen(supabase, f.imagen_path)} alt="" loading="lazy" />
+                    : <span className="ficha-card-vacia"><Icono nombre="brote" size={36} /></span>}
+                  {f.es_demo && <span className="chip">demo</span>}
+                </div>
+                <div className="ficha-card-cuerpo">
+                  <strong>{f.planta}</strong>
+                  <span className="nota">{f.codigo}</span>
+                  <span className="nota">{nombreVivero(f.vivero_id)}</span>
+                </div>
+                <div className="fila-acciones">
+                  <button onClick={() => { setQr(f.codigo); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>QR</button>
+                  <button className="secundario" onClick={() => { setFormulario(f); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar</button>
+                  <button className="secundario peligro" onClick={() => eliminar(f)}>Eliminar</button>
+                </div>
+              </article>
+            ))}
+          </div>
+          {!filtradas.length && <p className="nota">Ninguna ficha coincide con la búsqueda.</p>}
+        </>
       )}
     </section>
   )

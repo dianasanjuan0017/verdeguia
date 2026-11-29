@@ -1,10 +1,12 @@
-# Software vs. operación manual (VerdeGuía PMV v0.1.2)
+# Software vs. operación manual (VerdeGuía PMV v0.2.0)
 
 | Actividad | Quién | Cómo |
 |---|---|---|
 | Servir la ficha al abrir `/f/<código>` | Software | React + función `registrar_acceso` |
 | Registrar el acceso (código, fecha-hora, prueba) | Software | Tabla `accesos` en Supabase |
-| Mostrar y exportar el registro a CSV | Software | Pantalla `/admin > Accesos` |
+| Mostrar y exportar el registro a CSV | Software | Pantalla `/admin > Accesos` (filtros por tipo, periodo y ficha) |
+| Resumen de escaneos por día y por ficha | Software | Pantalla `/admin > Resumen` |
+| Botón de WhatsApp en la ficha | Software | Se arma con el número de contacto del vivero |
 | Página de ayuda ante código inexistente | Software | Ruta `/f/:codigo` |
 | Crear y editar viveros y fichas | Equipo y viveros | Pantalla `/admin > Fichas` |
 | Generar el código QR de cada ficha | Software | Botón de QR en `/admin > Fichas` |
