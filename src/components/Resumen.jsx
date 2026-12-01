@@ -3,7 +3,7 @@ import { claveDia, ultimosDias, formatoFechaHora } from '../utils/fechas.js'
 
 const DIAS = 14
 
-export default function Resumen({ accesos, nombres, fichas, viveros, cargando, onIr }) {
+export default function Resumen({ accesos, nombres, fichas, viveros, esEquipo, cargando, onIr }) {
   const datos = useMemo(() => {
     const reales = accesos.filter((a) => !a.es_prueba)
     const hace7 = Date.now() - 7 * 24 * 60 * 60 * 1000
@@ -41,7 +41,7 @@ export default function Resumen({ accesos, nombres, fichas, viveros, cargando, o
         <div><dt>Reales en los últimos 7 días</dt><dd>{datos.reales7}</dd></div>
         <div><dt>Escaneos de prueba</dt><dd>{datos.pruebas}</dd></div>
         <div><dt>Fichas</dt><dd>{fichas}</dd></div>
-        <div><dt>Viveros</dt><dd>{viveros}</dd></div>
+        {esEquipo && <div><dt>Viveros</dt><dd>{viveros}</dd></div>}
       </dl>
 
       {accesos.length === 0 ? (

@@ -1,4 +1,4 @@
-# Software vs. operación manual (VerdeGuía PMV v0.2.0)
+# Software vs. operación manual (VerdeGuía v0.3.0)
 
 | Actividad | Quién | Cómo |
 |---|---|---|
@@ -13,7 +13,8 @@
 | Guardar y mostrar la foto de cada ficha | Software | Subida desde `/admin > Fichas`, almacenada en Supabase Storage |
 | Tomar o elegir la foto de cada planta | Equipo y viveros | Manual: solo fotos de plantas, sin personas |
 | Redactar el contenido de cada ficha de cuidado | Equipo con el vivero | Manual: se escribe en el formulario de la ficha |
-| Crear las cuentas de acceso del equipo y los viveros | Equipo | Manual en Supabase (Authentication > Users) |
+| Crear la cuenta de cada vivero y asignarla a su vivero | Equipo | Manual: usuario en Supabase (Authentication > Users) y una línea de SQL en `perfiles` |
+| Que cada vivero vea solo sus fichas, fotos y accesos | Software | Reglas de seguridad por fila en Supabase (permisos por vivero) |
 | Imprimir y pegar las etiquetas con QR | Equipo y vivero | Manual |
 | Formato A y coordinación con viveros | Equipo | Manual |
 | Marcar accesos del equipo como prueba | Equipo | Agregar `?prueba=1` al enlace |
@@ -21,7 +22,7 @@
 
 ## Alcance mínimo
 Incluye: ficha por código, registro de accesos, vista de registro con login, exportación CSV, página de ayuda, administración de viveros y fichas con foto opcional y generación de QR.
-Excluye (y por qué): catálogo, PWA y modo sin conexión (no son necesarios para el recorrido que prueba la hipótesis); permisos por vivero (cada cuenta del equipo ve todas las fichas; se acepta en el PMV por el número reducido de usuarios); registro de IP o dispositivo (minimización de datos); cuentas de compradores (no hacen falta).
+Excluye (y por qué): catálogo, PWA y modo sin conexión (no son necesarios para el recorrido que prueba la hipótesis); registro de IP o dispositivo (minimización de datos); cuentas de compradores (no hacen falta).
 
 ## Datos que se guardan y por qué
 - Accesos: solo código, fecha-hora y marca de prueba, lo mínimo para calcular "compras con escaneo válido a 7 días".

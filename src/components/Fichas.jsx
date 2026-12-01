@@ -13,7 +13,7 @@ function codigoNuevo() {
   return 'VG-' + Array.from(bytes, (b) => ALFABETO[b % ALFABETO.length]).join('')
 }
 
-export default function Fichas() {
+export default function Fichas({ esEquipo = false }) {
   const [viveros, setViveros] = useState([])
   const [fichas, setFichas] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -59,10 +59,10 @@ export default function Fichas() {
 
   return (
     <section className="panel">
-      <h1 className="titulo-panel">Fichas y viveros</h1>
+      <h1 className="titulo-panel">{esEquipo ? 'Fichas y viveros' : 'Mis fichas'}</h1>
       {error && <p className="aviso aviso-error" role="alert">{error}</p>}
 
-      <Viveros viveros={viveros} onCambio={cargar} />
+      <Viveros viveros={viveros} esEquipo={esEquipo} onCambio={cargar} />
 
       <h2 className="subtitulo">Fichas</h2>
       {formulario ? (
@@ -76,7 +76,7 @@ export default function Fichas() {
       ) : (
         <p><button onClick={() => setFormulario('nueva')} disabled={!viveros.length}>Nueva ficha</button></p>
       )}
-      {!viveros.length && !cargando && <p className="aviso">Primero crea un vivero para poder agregar fichas.</p>}
+      {!viveros.length && !cargando && <p className="aviso">{esEquipo ? 'Primero crea un vivero para poder agregar fichas.' : 'Tu cuenta no tiene un vivero asignado.'}</p>}
 
       {qr && (
         <div className="tarjeta">
@@ -248,7 +248,7 @@ function FormFicha({ viveros, ficha, onGuardada, onCancelar }) {
   )
 }
 
-function Viveros({ viveros, onCambio }) {
+function Viveros({ viveros, esEquipo, onCambio }) {
   const [edicion, setEdicion] = useState(null) // null | { id?, nombre, contacto }
   const [error, setError] = useState('')
 
@@ -274,7 +274,7 @@ function Viveros({ viveros, onCambio }) {
 
   return (
     <div>
-      <h2 className="subtitulo">Viveros</h2>
+      <h2 className="subtitulo">{esEquipo ? 'Viveros' : 'Mi vivero'}</h2>
       {error && <p className="aviso aviso-error" role="alert">{error}</p>}
       <div className="lista-tarjetas">
         {viveros.map((v) => (
@@ -285,7 +285,7 @@ function Viveros({ viveros, onCambio }) {
             </div>
             <div className="fila-acciones">
               <button className="secundario" onClick={() => setEdicion({ ...v })}>Editar</button>
-              <button className="secundario peligro" onClick={() => eliminar(v)}>Eliminar</button>
+              {esEquipo && <button className="secundario peligro" onClick={() => eliminar(v)}>Eliminar</button>}
             </div>
           </div>
         ))}
@@ -305,7 +305,7 @@ function Viveros({ viveros, onCambio }) {
           </div>
         </div>
       ) : (
-        <p><button className="secundario" onClick={() => setEdicion({ nombre: '', contacto: '' })}>Nuevo vivero</button></p>
+        esEquipo && <p><button className="secundario" onClick={() => setEdicion({ nombre: '', contacto: '' })}>Nuevo vivero</button></p>
       )}
     </div>
   )
